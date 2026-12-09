@@ -1,0 +1,5 @@
+model,MAE_soh_pct,RMSE_soh_pct,R2,grade_accuracy,grade_macro_F1
+Baseline (predict mean),12.47,15.24,-0.054,0.218,0.119
+Linear (Ridge),8.47,10.43,0.506,0.638,0.603
+Random Forest,6.48,9.72,0.571,0.772,0.751
+Gradient Boosting,7.45,10.51,0.499,0.746,0.723

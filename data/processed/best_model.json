@@ -1,0 +1,8 @@
+{
+  "model": "Random Forest",
+  "MAE_soh_pct": 6.48,
+  "RMSE_soh_pct": 9.72,
+  "R2": 0.571,
+  "grade_accuracy": 0.772,
+  "grade_macro_F1": 0.751
+}

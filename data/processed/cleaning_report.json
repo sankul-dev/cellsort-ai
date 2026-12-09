@@ -1,0 +1,11 @@
+{
+  "rows_before": 2794,
+  "dropped_missing": 25,
+  "dropped_below_0.5Ah": 227,
+  "dropped_above_2.1Ah": 4,
+  "rows_after": 2538,
+  "dropped_no_load_window": 0,
+  "dropped_no_prior_impedance_or_nan": 73,
+  "final_rows": 2465,
+  "final_batteries": 34
+}
