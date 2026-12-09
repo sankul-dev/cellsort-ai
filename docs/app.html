@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CellSort AI · live app</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.css" />
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #note { padding: 10px 16px; background: #f3f7f4; border-bottom: 1px solid #dde7e0; font-size: 14px; color: #33463a; }
+    #note a { color: #1b7a43; }
+  </style>
+</head>
+<body>
+  <div id="note">🔋 <b>CellSort AI</b> runs fully inside your browser (no server). The first load takes about 30–60 seconds while Python starts up and the model trains. · <a href="./">Back to project page</a> · <a href="https://github.com/sankul-dev/cellsort-ai">Code on GitHub</a></div>
+  <div id="root"></div>
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.js";
+    const RAW = "https://raw.githubusercontent.com/sankul-dev/cellsort-ai/main";
+    const files = [
+      "app/streamlit_app.py",
+      "src/cellsort/__init__.py",
+      "src/cellsort/config.py",
+      "src/cellsort/features.py",
+      "src/cellsort/grading.py",
+      "data/processed/features.csv",
+      "data/processed/best_model.json",
+    ];
+    mount(
+      {
+        requirements: ["pandas", "scikit-learn"],
+        entrypoint: "app/streamlit_app.py",
+        files: Object.fromEntries(files.map((f) => [f, { url: RAW + "/" + f }])),
+      },
+      document.getElementById("root"),
+    );
+  </script>
+</body>
+</html>

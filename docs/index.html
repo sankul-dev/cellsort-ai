@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CellSort AI · grading retired Li-ion cells with ML</title>
+<meta name="description" content="CellSort AI estimates the State of Health of a retired lithium-ion cell from 2 minutes of readings and grades it for reuse, repurposing or recycling." />
+<style>
+  :root { --ink:#16211b; --muted:#5b6b61; --line:#e3e9e5; --green:#1b9e4b; --amber:#d99a00; --red:#c62828; --bg:#fbfcfb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 56px 0 36px; border-bottom:1px solid var(--line); background:#fff; }
+  h1 { font-size: 40px; margin: 0 0 8px; letter-spacing:-0.5px; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 720px; margin: 0 0 22px; }
+  .btns a { display:inline-block; padding: 11px 18px; border-radius: 8px; text-decoration:none; font-weight:600; margin: 4px 8px 4px 0; }
+  .primary { background: var(--green); color:#fff; }
+  .ghost { border:1px solid var(--line); color: var(--ink); background:#fff; }
+  .meta { font-size: 14px; color: var(--muted); margin-top: 18px; }
+  section { padding: 36px 0; border-bottom:1px solid var(--line); }
+  h2 { font-size: 24px; margin: 0 0 14px; }
+  .grades { display:grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .badge { font-size: 34px; font-weight: 800; line-height:1; }
+  .stats { display:grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .stat b { display:block; font-size: 28px; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  table { border-collapse: collapse; width:100%; background:#fff; font-size: 15px; }
+  th, td { border:1px solid var(--line); padding: 8px 10px; text-align:left; }
+  th { background:#f3f7f4; }
+  tr.best td { font-weight: 700; background:#f3fbf6; }
+  .figs { display:grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
+  .figs img { width:100%; border:1px solid var(--line); border-radius: 8px; background:#fff; }
+  .figs p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+  code, pre { background:#f1f4f2; border-radius:6px; }
+  pre { padding: 12px 14px; overflow-x:auto; font-size: 14px; }
+  footer { padding: 28px 0 48px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 700px) { .grades,.stats,.figs { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>🔋 CellSort AI</h1>
+  <p class="lead">I built this to answer one practical question at a battery recycling yard: <b>should this used lithium-ion cell be reused, repurposed or recycled?</b> It estimates the cell's State of Health from just 2 minutes of readings, instead of a 2–3 hour full capacity test.</p>
+  <div class="btns">
+    <a class="primary" href="./app.html">▶ Try the live app</a>
+    <a class="ghost" href="https://github.com/sankul-dev/cellsort-ai">View the code</a>
+    <a class="ghost" href="https://raw.githubusercontent.com/sankul-dev/cellsort-ai/main/reports/CellSort_AI_Mini_Project_Report.pdf">Read the report (PDF)</a>
+  </div>
+  <p class="meta">Sankul Dwivedi · M.Tech AI &amp; Data Science · Advances in AI mini project, guided by Dr Priyanka Singh</p>
+</div></header>
+
+<section><div class="wrap">
+  <h2>Why I built it</h2>
+  <p>India can recycle around 2 GWh of Li-ion batteries today, but up to 128 GWh may need handling by 2030. Most EV batteries still hold 70–80% of their capacity when they retire, so many of them deserve a second life. The trouble is telling the good ones from the bad ones quickly. A voltage reading tells you very little, and a full charge–discharge test is slow. I've worked around battery recycling on the business side, so this gap is something I've seen up close.</p>
+  <div class="grades">
+    <div class="card"><div class="badge" style="color:var(--green)">A</div><b>Reuse</b><br>SoH 80% or more. Good for a second job such as energy storage.</div>
+    <div class="card"><div class="badge" style="color:var(--amber)">B</div><b>Repurpose</b><br>SoH 70–80%. Fine for lighter-duty use after checks.</div>
+    <div class="card"><div class="badge" style="color:var(--red)">C</div><b>Recycle</b><br>Below 70%, or swollen, too hot (&gt;45 °C) or too low (&lt;2.5 V). Unsafe cells are held for expert handling.</div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>How well it works</h2>
+  <p>I tested every model only on batteries it had <b>never seen</b> during training (leave-one-battery-out, 34 folds). That's the honest way to measure it, because a recycler always gets new batteries.</p>
+  <div class="stats">
+    <div class="card stat"><b>6.5%</b><span>average SoH error</span></div>
+    <div class="card stat"><b>77%</b><span>correct A/B/C grade (baseline 22%)</span></div>
+    <div class="card stat"><b>4 / 1,053</b><span>worn cells wrongly marked "reuse"</span></div>
+    <div class="card stat"><b>2,465</b><span>lab tests from 34 NASA cells</span></div>
+  </div>
+  <p></p>
+  <table>
+    <tr><th>Model</th><th>MAE (SoH %)</th><th>RMSE</th><th>R²</th><th>Grade accuracy</th></tr>
+    <tr><td>Baseline (always predict the average)</td><td>12.47</td><td>15.24</td><td>−0.05</td><td>21.8%</td></tr>
+    <tr><td>Linear (Ridge)</td><td>8.47</td><td>10.43</td><td>0.51</td><td>63.8%</td></tr>
+    <tr class="best"><td>Random Forest</td><td>6.48</td><td>9.72</td><td>0.57</td><td>77.2%</td></tr>
+    <tr><td>Gradient Boosting</td><td>7.45</td><td>10.51</td><td>0.50</td><td>74.6%</td></tr>
+  </table>
+</div></section>
+
+<section><div class="wrap">
+  <h2>What the results look like</h2>
+  <div class="figs">
+    <div><img src="https://raw.githubusercontent.com/sankul-dev/cellsort-ai/main/reports/figures/pred_vs_actual.png" alt="Predicted vs measured SoH"><p>Predicted vs measured SoH on unseen batteries.</p></div>
+    <div><img src="https://raw.githubusercontent.com/sankul-dev/cellsort-ai/main/reports/figures/grade_confusion.png" alt="Grade confusion matrix"><p>Most mistakes are between neighbouring grades, which the app flags as "borderline".</p></div>
+    <div><img src="https://raw.githubusercontent.com/sankul-dev/cellsort-ai/main/reports/figures/feature_importance.png" alt="Feature importance"><p>The voltage drop in the first 10 seconds of load (internal resistance) matters most.</p></div>
+    <div><img src="https://raw.githubusercontent.com/sankul-dev/cellsort-ai/main/reports/figures/soh_curves.png" alt="SoH fade curves"><p>How four cells lost capacity over their life.</p></div>
+    <div><img src="https://raw.githubusercontent.com/sankul-dev/cellsort-ai/main/reports/figures/model_comparison.png" alt="Model comparison"><p>Error of the four models I compared.</p></div>
+    <div><img src="https://raw.githubusercontent.com/sankul-dev/cellsort-ai/main/reports/figures/error_per_battery.png" alt="Error per battery"><p>Some cells tested at 4 A or 4 °C are much harder to predict. I'd rather show that than hide it.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Run it yourself</h2>
+  <p>Everything is free. The raw NASA data isn't stored in the repo, but one script downloads it for you.</p>
+<pre>git clone https://github.com/sankul-dev/cellsort-ai.git
+cd cellsort-ai
+pip install -r requirements.txt
+python scripts/download_data.py     # fetches the NASA battery data (~60 MB)
+python scripts/run_all.py           # features → 4 models → charts
+pytest -q                           # 21 tests
+streamlit run app/streamlit_app.py  # the web app</pre>
+  <p>No setup at all? Open <code>notebooks/run_in_colab.ipynb</code> in Google Colab and press Run all.</p>
+</div></section>
+
+<footer><div class="wrap">
+  Data: NASA Prognostics Center of Excellence, Li-ion Battery Aging Datasets. Built with Python, scikit-learn and Streamlit. This is a study prototype: only trained staff should handle or test real retired batteries.
+</div></footer>
+</body>
+</html>
